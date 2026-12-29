@@ -1,6 +1,7 @@
 
 backend:
-  name: git-gateway
+  name: github
+  repo: ctrlwithc/kuron-feed
   branch: main
 
 local_backend: true
