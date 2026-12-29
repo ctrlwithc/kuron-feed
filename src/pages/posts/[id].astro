@@ -1,0 +1,76 @@
+
+---
+import { getCollection, render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+
+import Layout from "../../layouts/Layout.astro";
+import MediaGallery from "../../components/MediaGallery.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+
+  return posts.map((post: CollectionEntry<"posts">) => ({
+    params: {
+      id: post.id,
+    },
+    props: {
+      post,
+    },
+  }));
+}
+
+const { post } = Astro.props;
+
+const { Content } = await render(post);
+
+const formattedDate = post.data.date.toLocaleDateString("en-GB", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+});
+---
+
+<Layout title={`#${post.data.mainTag} | Personal Feed`}>
+  <article class="border border-gray-300 bg-white px-5 py-6">
+
+    <header>
+      <div class="flex items-center justify-between gap-3">
+        <a
+          href={`/tags/${post.data.mainTag}`}
+          class="text-xl font-bold hover:underline"
+        >
+          #{post.data.mainTag}
+        </a>
+
+        <time class="text-sm text-gray-500">
+          {formattedDate}
+        </time>
+      </div>
+
+      {post.data.tags.length > 0 && (
+        <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+          {post.data.tags.map((tag: string) => (
+            <a
+              href={`/tags/${tag}`}
+              class="text-blue-600 hover:underline"
+            >
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="mt-6 leading-relaxed">
+      <Content />
+      <MediaGallery images={post.data.media} />
+    </div>
+
+    <footer class="mt-8 border-t border-gray-200 pt-4">
+      <a href="/" class="text-sm text-blue-600 hover:underline">
+        ← Back to updates
+      </a>
+    </footer>
+
+  </article>
+</Layout>

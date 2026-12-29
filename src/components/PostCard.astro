@@ -1,0 +1,55 @@
+
+---
+
+import MediaGallery from "./MediaGallery.astro";
+
+interface Props {
+  date: string;
+  mainTag: string;
+  tags?: string[];
+  postUrl: string;
+  media?: string[];
+}
+
+const {
+  date,
+  mainTag,
+  tags = [],
+  postUrl,
+  media = []
+} = Astro.props;
+---
+
+<article class="border-b border-gray-300 py-6">
+
+  <header class="flex items-center justify-between gap-2">
+    <a
+      href={`/tags/${mainTag}`}
+      class="text-lg font-bold hover:underline"
+    >
+      #{mainTag}
+    </a>
+
+    <a href={postUrl} class="text-sm text-gray-500 hover:underline">
+        <time>{date}</time>
+    </a>
+  </header>
+
+  {tags.length > 0 && (
+    <div class="mt-1 mb-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+      {tags.map((tag) => (
+        <a
+          href={`/tags/${tag}`}
+          class="text-blue-600 hover:underline"
+        >
+          #{tag}
+        </a>
+      ))}
+    </div>
+  )}
+
+  <div class="leading-relaxed">
+    <slot />
+  </div>
+  <MediaGallery images={media} />
+</article>

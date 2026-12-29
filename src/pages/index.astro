@@ -1,16 +1,51 @@
+
 ---
+import { getCollection, render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+
+import Layout from "../layouts/Layout.astro";
+import PostCard from "../components/PostCard.astro";
+
+const posts = await getCollection("posts");
+
+const sortedPosts = posts.sort(
+  (a: CollectionEntry<"posts">, b: CollectionEntry<"posts">) =>
+    b.data.date.getTime() - a.data.date.getTime()
+);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Home | Personal Feed">
+  <section class="border border-gray-300 bg-white px-5">
+
+    <h1 class="border-b border-gray-300 py-5 text-center text-2xl font-bold uppercase tracking-widest">
+      Updates
+    </h1>
+
+    {posts.length === 0 && (
+      <p class="py-8 text-center text-gray-500">
+        No posts yet.
+      </p>
+    )}
+
+    {sortedPosts.map(async (post: CollectionEntry<"posts">) => {
+      const { Content } = await render(post);
+
+      return (
+        <PostCard
+          date={post.data.date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          })}
+          mainTag={post.data.mainTag}
+          tags={post.data.tags}
+		  postUrl={`/posts/${post.id}/`}
+		  media={post.data.media}
+        >
+          <Content />
+        </PostCard>
+      );
+    })}
+
+  </section>
+</Layout>

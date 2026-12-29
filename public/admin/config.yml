@@ -1,0 +1,60 @@
+
+backend:
+  name: git-gateway
+  branch: main
+
+local_backend: true
+
+site_url: http://localhost:4321
+display_url: http://localhost:4321
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "posts"
+    label: "Posts"
+    label_singular: "Post"
+    folder: "src/content/posts"
+    create: true
+    delete: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{slug}}"
+
+    fields:
+      - label: "Internal Title"
+        name: "title"
+        widget: "string"
+        hint: "For CMS organization. Not displayed as the post heading."
+
+      - label: "Publication Date"
+        name: "date"
+        widget: "datetime"
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+
+      - label: "Main Hashtag"
+        name: "mainTag"
+        widget: "string"
+        hint: "One main hashtag. Do not include the # symbol."
+
+      - label: "Additional Hashtags"
+        name: "tags"
+        widget: "list"
+        required: false
+        default: []
+
+      - label: "Media"
+        name: "media"
+        widget: "list"
+        required: false
+        field:
+          label: "Image"
+          name: "image"
+          widget: "image"
+
+      - label: "Content"
+        name: "body"
+        widget: "markdown"
