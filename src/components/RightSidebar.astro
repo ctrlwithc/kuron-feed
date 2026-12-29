@@ -1,20 +1,58 @@
 
-<aside class="space-y-6">
+---
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("posts");
+
+const allTags = [
+  ...new Set(
+    posts.flatMap((post) => [
+      post.data.mainTag,
+      ...post.data.tags,
+    ]).map((tag) => tag.toLowerCase())
+  ),
+].sort();
+
+const recommendedSites = [
+  { name: "/r Piracy", url: "https://www.reddit.com/r/Piracy/" },
+  { name: "Electrical for Guitar Nerd", url: "https://vero-p2p.blogspot.com/" },
+];
+---
+
+<aside class="space-y-8 text-sm">
+
   <section>
-    <h2 class="mb-2 font-bold uppercase">Recommended Sites</h2>
-    <ul class="space-y-2 text-sm">
-      <li><a href="#" class="text-blue-600 hover:underline">Website One</a></li>
-      <li><a href="#" class="text-blue-600 hover:underline">Website Two</a></li>
-      <li><a href="#" class="text-blue-600 hover:underline">Website Three</a></li>
+    <h2 class="mb-3 font-bold">RECOMMENDED SITES</h2>
+
+    <ul class="space-y-2">
+      {recommendedSites.map((site) => (
+        <li>
+          <a
+            href={site.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-blue-600 hover:underline"
+          >
+            {site.name}
+          </a>
+        </li>
+      ))}
     </ul>
   </section>
 
-  <section>
-    <h2 class="mb-2 font-bold uppercase">Tags</h2>
-    <div class="flex flex-wrap gap-2 text-sm">
-      <a href="/tags/music" class="text-blue-600">#music</a>
-      <a href="/tags/personal" class="text-blue-600">#personal</a>
-      <a href="/tags/film" class="text-blue-600">#film</a>
+  <section class="border-t border-gray-300 pt-5">
+    <h2 class="mb-3 font-bold">TAGS</h2>
+
+    <div class="flex flex-wrap gap-x-3 gap-y-2">
+      {allTags.map((tag) => (
+        <a
+          href={`/tags/${encodeURIComponent(tag)}`}
+          class="text-blue-600 hover:underline"
+        >
+          #{tag}
+        </a>
+      ))}
     </div>
   </section>
+
 </aside>

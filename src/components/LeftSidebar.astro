@@ -1,22 +1,95 @@
 
-<aside class="space-y-6">
-  <section>
-    <h2 class="mb-2 font-bold uppercase">Current Fav Music</h2>
-    <p class="text-sm text-gray-600">Your current favourite albums and artists.</p>
-  </section>
+---
+interface FavouriteItem {
+    name: string;
+    detail: string;
+    url: string;
+}
+const favouriteMusic: FavouriteItem[] = [
+  // Add albums or artists here.
+  // { name: "Hattrick", detail: "The Orchestra (For Now)", url: "https://music.youtube.com/watch?v=x9dsO5E5R6w&drli=1" },
+];
+
+const favouriteMovies: FavouriteItem[] = [
+  // { name: "Nanba MG5 (2022)", detail: "TV Mini Series", url: "https://www.imdb.com/title/tt20357016/" },
+];
+
+const favouriteBooks: FavouriteItem[] = [
+  // { name: "Walden or, Life in the Woods", detail: "Henry David Thoreau", url: "https://www.goodreads.com/en/book/show/16902.Walden_or_Life_in_the_Woods" },
+];
+
+const aboutMe = "A hidden dumpster of mine";
+---
+
+<aside class="space-y-8 text-sm">
 
   <section>
-    <h2 class="mb-2 font-bold uppercase">Current Fav Movies</h2>
-    <p class="text-sm text-gray-600">Movies you're enjoying.</p>
+    <h2 class="mb-3 font-bold">CURRENT FAVOURITES</h2>
+
+    <div class="mb-4">
+      <h3 class="mb-2 font-medium text-gray-500">Music</h3>
+      {favouriteMusic.length > 0 ? (
+        <ul class="space-y-2">
+          {favouriteMusic.map((item) => (
+            <li>
+              <a href={item.url} class="hover:underline">
+                {item.name}
+              </a>
+              <p class="text-gray-500">{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-gray-500">Nothing listed yet.</p>
+      )}
+    </div>
+
+    <div class="mb-4">
+      <h3 class="mb-2 font-medium text-gray-500">Movies</h3>
+      {favouriteMovies.length > 0 ? (
+        <ul class="space-y-2">
+          {favouriteMovies.map((item) => (
+            <li>
+              <a href={item.url} class="hover:underline">
+                {item.name}
+              </a>
+              <p class="text-gray-500">{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-gray-500">Nothing listed yet.</p>
+      )}
+    </div>
+
+    <div>
+      <h3 class="mb-2 font-medium text-gray-500">Books</h3>
+      {favouriteBooks.length > 0 ? (
+        <ul class="space-y-2">
+          {favouriteBooks.map((item) => (
+            <li>
+              <a href={item.url} class="hover:underline">
+                {item.name}
+              </a>
+              <p class="text-gray-500">{item.detail}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-gray-500">Nothing listed yet.</p>
+      )}
+    </div>
   </section>
 
-  <section>
-    <h2 class="mb-2 font-bold uppercase">Current Fav Books</h2>
-    <p class="text-sm text-gray-600">Books on your reading list.</p>
+  <section class="border-t border-gray-300 pt-5">
+    <h2 class="mb-2 font-bold">ABOUT ME</h2>
+    <p class="leading-relaxed text-gray-600">{aboutMe}</p>
   </section>
 
-  <nav class="space-y-2 border-t border-gray-300 pt-4 text-sm">
-    <a href="/about" class="block hover:underline">About Me</a>
-    <a href="/archive" class="block hover:underline">Time Machine</a>
+  <nav class="border-t border-gray-300 pt-5">
+    <a href="/archive" class="font-medium hover:underline">
+      Time Machine →
+    </a>
   </nav>
+
 </aside>
