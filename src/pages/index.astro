@@ -8,10 +8,14 @@ import PostCard from "../components/PostCard.astro";
 
 const posts = await getCollection("posts");
 
-const sortedPosts = posts.sort(
-  (a: CollectionEntry<"posts">, b: CollectionEntry<"posts">) =>
-    b.data.date.getTime() - a.data.date.getTime()
-);
+const sortedPosts = posts.sort((a, b) => {
+  const dateDifference =
+    b.data.date.getTime() - a.data.date.getTime();
+
+  if (dateDifference !== 0) return dateDifference;
+
+  return Number(b.id) - Number(a.id);
+});
 ---
 
 <Layout title="Home | Personal Feed">

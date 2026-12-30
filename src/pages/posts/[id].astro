@@ -36,7 +36,7 @@ const formattedDate = post.data.date.toLocaleDateString("en-GB", {
     <header>
       <div class="flex items-center justify-between gap-3">
         <a
-          href={`/tags/${post.data.mainTag}`}
+          href={`/tags/${post.data.mainTag.toLocaleLowerCase()}`}
           class="text-xl font-bold hover:underline"
         >
           #{post.data.mainTag}
@@ -51,7 +51,7 @@ const formattedDate = post.data.date.toLocaleDateString("en-GB", {
         <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
           {post.data.tags.map((tag: string) => (
             <a
-              href={`/tags/${tag}`}
+              href={`/tags/${tag.toLocaleLowerCase()}`}
               class="text-blue-600 hover:underline"
             >
               #{tag}

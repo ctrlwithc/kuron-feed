@@ -47,11 +47,7 @@ const filteredPosts = posts
   <section class="border border-gray-300 bg-white px-5">
 
     <header class="border-b border-gray-300 py-5">
-      <a href="/" class="text-sm text-blue-600 hover:underline">
-        ← Back to updates
-      </a>
-
-      <h1 class="mt-3 text-2xl font-bold">
+      <h1 class="text-2xl font-bold">
         #{tag}
       </h1>
 
@@ -85,6 +81,12 @@ const filteredPosts = posts
         </PostCard>
       );
     })}
+
+    <footer class="mt-8 border-t border-gray-200 py-4">
+      <a href="/" class="text-sm text-blue-600 hover:underline">
+        ← Back to updates
+      </a>
+    </footer>
 
   </section>
 </Layout>
