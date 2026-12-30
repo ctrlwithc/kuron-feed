@@ -1,6 +1,5 @@
 
 ---
-
 import MediaGallery from "./MediaGallery.astro";
 
 interface Props {
@@ -20,27 +19,35 @@ const {
 } = Astro.props;
 ---
 
-<article class="border-b border-gray-300 py-6">
-
-  <header class="flex items-center justify-between gap-2">
+<article
+  data-post-card
+  data-post-url={postUrl}
+  tabindex="0"
+  aria-label={`Open post tagged ${mainTag}`}
+  class="relative cursor-pointer border-b border-gray-200 px-4 py-5 transition-colors hover:bg-gray-50/70 focus-visible:bg-gray-50 focus-visible:outline-none"
+>
+  <header class="flex items-baseline justify-between gap-3">
     <a
-      href={`/tags/${mainTag}`}
-      class="text-lg font-bold hover:underline"
+      href={`/tags/${encodeURIComponent(mainTag)}`}
+      class="font-sans text-xl font-bold tracking-tight text-gray-900 hover:underline"
     >
       #{mainTag}
     </a>
 
-    <a href={postUrl} class="text-sm text-gray-500 hover:underline">
-        <time>{date}</time>
+    <a
+      href={postUrl}
+      class="shrink-0 text-xs text-gray-400 hover:text-gray-700"
+    >
+      <time>{date}</time>
     </a>
   </header>
 
   {tags.length > 0 && (
-    <div class="mt-1 mb-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+    <div class="mt-1 mb-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
       {tags.map((tag) => (
         <a
-          href={`/tags/${tag}`}
-          class="text-blue-600 hover:underline"
+          href={`/tags/${encodeURIComponent(tag)}`}
+          class="text-gray-500 hover:text-blue-600 hover:underline"
         >
           #{tag}
         </a>
@@ -48,8 +55,42 @@ const {
     </div>
   )}
 
-  <div class="leading-relaxed">
+  <div class="break-words text-[15px] leading-7 text-gray-800 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_a]:text-blue-600 [&_a]:underline [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5">
     <slot />
   </div>
-  <MediaGallery images={media} />
+
+  {media.length > 0 && (
+    <div class="mt-4">
+      <MediaGallery images={media} />
+    </div>
+  )}
 </article>
+
+<script>
+  document.querySelectorAll("[data-post-card]").forEach((card) => {
+    const article = card as HTMLElement;
+    const url = article.dataset.postUrl;
+
+    if (!url) return;
+
+    article.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+
+      if (
+        target.closest(
+          "a, button, input, textarea, select, [role='button']"
+        )
+      ) {
+        return;
+      }
+
+      window.location.href = url;
+    });
+
+    article.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        window.location.href = url;
+      }
+    });
+  });
+</script>

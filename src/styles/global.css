@@ -1,1 +1,129 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700;800;900&display=swap');
+
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Geist", sans-serif;
+  --font-display: "Anton", sans-serif;
+
+  --color-mahito-50: #f0f2ed;
+  --color-mahito-100: #dfe5dc;
+  --color-mahito-200: #c4d0c3;
+  --color-mahito-300: #a4b9a8;
+  --color-mahito-400: #829f8c;
+  --color-mahito-500: #668473;
+  --color-mahito-600: #506b5c;
+  --color-mahito-700: #3f564a;
+  --color-mahito-800: #304238;
+  --color-mahito-900: #25352e;
+
+  --color-soul-300: #b6a1b9;
+  --color-soul-400: #967d9b;
+  --color-soul-500: #765e7c;
+}
+
+body {
+  font-family: "Geist", sans-serif;
+  background-color: #e6ebe5;
+  color: #303b34;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Geist", sans-serif;
+}
+
+/* Main surfaces */
+.bg-white {
+  background-color: #f0f2ed;
+}
+
+/* Typography */
+.text-gray-900 {
+  color: #28352e;
+}
+
+.text-gray-800 {
+  color: #3d4b42;
+}
+
+.text-gray-700 {
+  color: #506156;
+}
+
+.text-gray-600 {
+  color: #65776a;
+}
+
+.text-gray-500 {
+  color: #77877a;
+}
+
+.text-gray-400 {
+  color: #89978b;
+}
+
+/* Teal accents */
+.text-blue-600 {
+  color: #527e6c;
+}
+
+.hover\:text-blue-600:hover {
+  color: #365d4c;
+}
+
+.hover\:text-gray-700:hover {
+  color: #40594a;
+}
+
+/* Dividers */
+.border-gray-300 {
+  border-color: #c4cec4;
+}
+
+.border-gray-200 {
+  border-color: #d4ddd4;
+}
+
+/* Hover surfaces */
+.hover\:bg-gray-50\/70:hover {
+  background-color: #e4eae2;
+}
+
+.hover\:bg-gray-100:hover {
+  background-color: #dce4dc;
+}
+
+/* Focus */
+.focus-visible\:bg-gray-50:focus-visible {
+  background-color: #e4eae2;
+}
+
+/* Selection */
+::selection {
+  background-color: #829f8c;
+  color: #ffffff;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e6ebe5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a4b9a8;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #668473;
+}

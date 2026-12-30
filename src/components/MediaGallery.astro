@@ -7,16 +7,212 @@ interface Props {
 const { images = [] } = Astro.props;
 ---
 
+
 {images.length > 0 && (
-  <div class="mt-4 grid grid-cols-1 gap-2">
-    {images.map((image, index) => (
-      <img
-        src={image}
-        alt={`Post image ${index + 1}`}
-        loading="lazy"
-        decoding="async"
-        class="h-auto w-full object-cover"
-      />
-    ))}
+  <div class="post-gallery mt-4">
+    <div
+      class:list={[
+        "grid gap-2",
+        images.length === 1 ? "grid-cols-1" : "grid-cols-2"
+      ]}
+    >
+      {images.map((image, index) => (
+        <button
+          type="button"
+          data-gallery-image
+          data-index={index}
+          aria-label={`View image ${index + 1}`}
+          class:list={[
+            "group relative block overflow-hidden rounded-lg border border-gray-200 bg-gray-100",
+            images.length === 3 && index === 0 && "col-span-2"
+          ]}
+        >
+          <img
+            src={image}
+            alt={`Post image ${index + 1}`}
+            loading="lazy"
+            decoding="async"
+            class="block h-auto max-h-[480px] w-full rounded-lg object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+            />
+
+            {images.length > 1 && (
+            <span class="pointer-events-none absolute bottom-3 right-3 z-10 rounded-md bg-black/65 px-2 py-1 text-xs font-medium text-white">
+                {index + 1}/{images.length}
+            </span>
+            )}
+        </button>
+      ))}
+    </div>
+
+    <dialog
+  data-gallery-modal
+  class="m-auto h-full max-h-none w-full max-w-none border-0 bg-transparent p-0 text-white backdrop:bg-black/75"
+>
+  <div class="relative flex h-full w-full items-center justify-center">
+
+    <div class="absolute right-5 top-5 z-10 flex items-center gap-5">
+      <span data-gallery-counter class="text-sm text-white/70"></span>
+
+      <button
+        type="button"
+        data-gallery-close
+        class="text-3xl text-white hover:text-gray-300"
+        aria-label="Close image viewer"
+      >
+        ×
+      </button>
+    </div>
+
+    <button
+      type="button"
+      data-gallery-prev
+      class="absolute left-4 z-10 rounded-full bg-black/50 px-4 py-2 text-3xl text-white"
+      aria-label="Previous image"
+    >
+      ‹
+    </button>
+
+    <img
+      data-gallery-viewer-image
+      alt=""
+      class="max-h-[85vh] max-w-[90vw] object-contain"
+    />
+
+    <button
+      type="button"
+      data-gallery-next
+      class="absolute right-4 z-10 rounded-full bg-black/50 px-4 py-2 text-3xl text-white"
+      aria-label="Next image"
+    >
+      ›
+    </button>
+
+  </div>
+</dialog>
   </div>
 )}
+
+
+
+<script>
+  document.querySelectorAll(".post-gallery").forEach((gallery) => {
+    const modal = gallery.querySelector<HTMLDialogElement>(
+      "[data-gallery-modal]"
+    );
+
+    const viewerImage = gallery.querySelector<HTMLImageElement>(
+      "[data-gallery-viewer-image]"
+    );
+
+    const counter = gallery.querySelector<HTMLElement>(
+      "[data-gallery-counter]"
+    );
+
+    const images = Array.from(
+      gallery.querySelectorAll<HTMLButtonElement>("[data-gallery-image]")
+    );
+
+    const closeButton = gallery.querySelector<HTMLButtonElement>(
+      "[data-gallery-close]"
+    );
+
+    const prevButton = gallery.querySelector<HTMLButtonElement>(
+      "[data-gallery-prev]"
+    );
+
+    const nextButton = gallery.querySelector<HTMLButtonElement>(
+      "[data-gallery-next]"
+    );
+
+    if (
+      !modal ||
+      !viewerImage ||
+      !counter ||
+      !closeButton ||
+      !prevButton ||
+      !nextButton
+    ) {
+      return;
+    }
+
+    // Explicitly narrowed references for event handlers
+    const imageElement: HTMLImageElement = viewerImage;
+    const counterElement: HTMLElement = counter;
+    const modalElement: HTMLDialogElement = modal;
+
+    let currentIndex = 0;
+    let touchStartX = 0;
+
+    function showImage(index: number) {
+      currentIndex = (index + images.length) % images.length;
+
+      const selectedImage = images[currentIndex].querySelector("img");
+
+      if (!selectedImage) return;
+
+      imageElement.src = selectedImage.src;
+      imageElement.alt = selectedImage.alt;
+
+      counterElement.textContent =
+        `${currentIndex + 1} / ${images.length}`;
+    }
+
+    function closeViewer() {
+      modalElement.close();
+    }
+
+    images.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        showImage(index);
+        modalElement.showModal();
+      });
+    });
+
+    closeButton.addEventListener("click", closeViewer);
+
+    prevButton.addEventListener("click", () => {
+      showImage(currentIndex - 1);
+    });
+
+    nextButton.addEventListener("click", () => {
+      showImage(currentIndex + 1);
+    });
+
+    modalElement.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const target = event.target as HTMLElement;
+
+    // Keep the viewer open when clicking images or controls.
+    if (target.closest("img, button")) return;
+
+    closeViewer();
+    });
+
+    modalElement.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        showImage(currentIndex - 1);
+      }
+
+      if (event.key === "ArrowRight") {
+        showImage(currentIndex + 1);
+      }
+    });
+
+    modalElement.addEventListener("touchstart", (event) => {
+      touchStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+
+    modalElement.addEventListener("touchend", (event) => {
+      const difference =
+        event.changedTouches[0].clientX - touchStartX;
+
+      if (Math.abs(difference) < 50) return;
+
+      showImage(
+        difference < 0 ? currentIndex + 1 : currentIndex - 1
+      );
+    }, { passive: true });
+  });
+</script>
+

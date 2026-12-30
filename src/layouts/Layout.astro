@@ -20,16 +20,139 @@ const { title = "Personal Feed" } = Astro.props;
   </head>
 
   <body class="bg-[#f5f5f5] text-[#222]">
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 lg:grid-cols-[220px_minmax(0,600px)_220px]">
 
-      <LeftSidebar />
+    <!-- Mobile menu button -->
+    <button
+    type="button"
+    data-sidebar-open
+    aria-label="Open sidebar"
+    aria-expanded="false"
+    class="fixed left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-xl text-gray-800 shadow-sm transition-colors hover:bg-gray-100 xl:hidden"
+    >
+    ☰
+    </button>
 
-      <main class="min-w-0">
-        <slot />
-      </main>
+    <!-- Mobile sidebar overlay -->
+    <div
+    data-sidebar-drawer
+    class="pointer-events-none invisible fixed inset-0 z-50 opacity-0 transition-[opacity,visibility] duration-300 xl:hidden"
+    >
+    <button
+        type="button"
+        data-sidebar-backdrop
+        aria-label="Close sidebar"
+        class="absolute inset-0 h-full w-full bg-black/50 opacity-0 transition-opacity duration-300"
+    ></button>
 
-      <RightSidebar />
+        <aside
+        data-sidebar-panel
+        class="relative z-10 h-full w-[min(85vw,320px)] -translate-x-full overflow-y-auto bg-white px-5 py-6 shadow-xl transition-transform duration-300 ease-in-out"
+        >
+        <LeftSidebar />
+
+        <button
+            type="button"
+            data-sidebar-close
+            aria-label="Close sidebar"
+            class="absolute right-5 top-7 z-20 flex h-8 w-8 items-center justify-center rounded-full text-2xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
+        >
+            ×
+        </button>
+
+        <div class="mt-8 border-t border-gray-300 pt-6">
+            <RightSidebar />
+        </div>
+        </aside>
 
     </div>
+
+    <div class="mx-auto grid w-full max-w-[620px] grid-cols-1 gap-6 px-0 py-0 sm:px-4 sm:py-6 xl:max-w-[1140px] xl:grid-cols-[220px_minmax(0,620px)_220px] xl:gap-10">
+
+    <div class="hidden min-w-0 xl:block">
+        <LeftSidebar />
+    </div>
+
+    <main class="mx-auto min-w-0 w-full border-x border-gray-200 bg-white">
+        <slot />
+    </main>
+
+    <div class="hidden min-w-0 xl:block">
+        <RightSidebar />
+    </div>
+
+    </div>
+
+
+    <script>
+    const drawer = document.querySelector<HTMLElement>(
+        "[data-sidebar-drawer]"
+    );
+
+    const panel = document.querySelector<HTMLElement>(
+        "[data-sidebar-panel]"
+    );
+
+    const openButton = document.querySelector<HTMLButtonElement>(
+        "[data-sidebar-open]"
+    );
+
+    const closeButton = document.querySelector<HTMLButtonElement>(
+        "[data-sidebar-close]"
+    );
+
+    const backdrop = document.querySelector<HTMLButtonElement>(
+        "[data-sidebar-backdrop]"
+    );
+
+    if (!drawer || !panel || !openButton || !closeButton || !backdrop) {
+        throw new Error("Sidebar elements not found.");
+    }
+
+    const drawerElement = drawer;
+    const panelElement = panel;
+    const openButtonElement = openButton;
+    const closeButtonElement = closeButton;
+    const backdropElement = backdrop;
+
+    function openDrawer() {
+        drawerElement.classList.remove("invisible", "pointer-events-none");
+        openButtonElement.setAttribute("aria-expanded", "true");
+        document.body.classList.add("overflow-hidden");
+
+        requestAnimationFrame(() => {
+        drawerElement.classList.remove("opacity-0");
+        backdropElement.classList.remove("opacity-0");
+        panelElement.classList.remove("-translate-x-full");
+        });
+    }
+
+    function closeDrawer() {
+        drawerElement.classList.add("opacity-0", "pointer-events-none");
+        backdropElement.classList.add("opacity-0");
+        panelElement.classList.add("-translate-x-full");
+
+        openButtonElement.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("overflow-hidden");
+
+        window.setTimeout(() => {
+        drawerElement.classList.add("invisible");
+        }, 300);
+    }
+
+    openButtonElement.addEventListener("click", openDrawer);
+    closeButtonElement.addEventListener("click", closeDrawer);
+    backdropElement.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+        closeDrawer();
+        }
+    });
+
+    drawerElement.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", closeDrawer);
+    });
+    </script>
+
   </body>
 </html>
