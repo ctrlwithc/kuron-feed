@@ -1,10 +1,9 @@
 
 ---
-import { getCollection, render } from "astro:content";
-import type { CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
 import Layout from "../../layouts/Layout.astro";
-import PostCard from "../../components/PostCard.astro";
+import PostList from "../../components/PostList.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
@@ -24,23 +23,27 @@ export async function getStaticPaths() {
   }));
 }
 
-const { tag } = Astro.params;
+const tag = Astro.params.tag ?? "";
 
-const posts = await getCollection("posts");
+const allPosts = await getCollection("posts");
 
-const filteredPosts = posts
-  .filter((post: CollectionEntry<"posts">) => {
-    return (
-      post.data.mainTag.toLowerCase() === tag ||
-      post.data.tags.some(
-        (item: string) => item.toLowerCase() === tag
-      )
-    );
-  })
-  .sort(
-    (a, b) =>
-      b.data.date.getTime() - a.data.date.getTime()
-  );
+const filteredPosts = allPosts
+  .filter((post) =>
+    post.data.mainTag.toLowerCase() === tag ||
+    post.data.tags.some((item) => item.toLowerCase() === tag)
+  )
+  .sort((a, b) => {
+    const dateDifference =
+      b.data.date.getTime() - a.data.date.getTime();
+
+    if (dateDifference !== 0) return dateDifference;
+
+    return Number(b.id) - Number(a.id);
+  });
+
+const pageSize = 20;
+const totalPages = Math.ceil(filteredPosts.length / pageSize);
+const pagePosts = filteredPosts.slice(0, pageSize);
 ---
 
 <Layout title={`#${tag} | Personal Feed`}>
@@ -56,31 +59,49 @@ const filteredPosts = posts
       </p>
     </header>
 
-    {filteredPosts.length === 0 && (
+    {filteredPosts.length === 0 ? (
       <p class="py-8 text-center text-gray-500">
         No posts found.
       </p>
+    ) : (
+      <PostList posts={pagePosts} />
     )}
 
-    {filteredPosts.map(async (post) => {
-      const { Content } = await render(post);
+    {totalPages > 1 && (
+      <nav class="flex items-center justify-center gap-3 border-t border-gray-200 py-5">
 
-      return (
-        <PostCard
-          date={post.data.date.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-          })}
-          mainTag={post.data.mainTag}
-          tags={post.data.tags}
-          postUrl={`/posts/${post.id}/`}
-          media={post.data.media}
+        <span class="h-9 w-9"></span>
+
+        <div class="flex items-center gap-1">
+          {Array.from(
+            { length: Math.min(5, totalPages) },
+            (_, index) => index + 1
+          ).map((page) => (
+            <a
+              href={page === 1 ? `/tags/${encodeURIComponent(tag)}/` : `/tags/${encodeURIComponent(tag)}/page/${page}/`}
+              aria-current={page === 1 ? "page" : undefined}
+              class:list={[
+                "flex h-9 w-9 items-center justify-center rounded text-sm",
+                page === 1
+                  ? "bg-gray-800 text-white"
+                  : "text-blue-600 hover:bg-gray-100"
+              ]}
+            >
+              {page}
+            </a>
+          ))}
+        </div>
+
+        <a
+          href={`/tags/${encodeURIComponent(tag)}/page/2/`}
+          aria-label="Next page"
+          class="flex h-9 w-9 items-center justify-center text-lg text-blue-600 hover:bg-gray-100"
         >
-          <Content />
-        </PostCard>
-      );
-    })}
+          →
+        </a>
+
+      </nav>
+    )}
 
     <footer class="mt-8 border-t border-gray-200 py-4">
       <a href="/" class="text-sm text-blue-600 hover:underline">

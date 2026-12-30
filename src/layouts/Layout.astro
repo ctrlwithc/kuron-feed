@@ -6,9 +6,23 @@ import RightSidebar from "../components/RightSidebar.astro";
 
 interface Props {
   title?: string;
+  description?: string;
+  image?: string;
 }
 
-const { title = "Personal Feed" } = Astro.props;
+const {
+  title = "Personal Feed",
+  description = "Personal updates, thoughts, and media.",
+  image,
+} = Astro.props;
+
+const canonicalURL = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : Astro.url.href;
+
+const imageURL = image && Astro.site
+  ? new URL(image, Astro.site).href
+  : undefined;
 ---
 
 <!doctype html>
@@ -16,117 +30,132 @@ const { title = "Personal Feed" } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content="Personal Feed" />
+    {imageURL && <meta property="og:image" content={imageURL} />}
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content={imageURL ? "summary_large_image" : "summary"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageURL && <meta name="twitter:image" content={imageURL} />}
   </head>
 
   <body class="bg-[#f5f5f5] text-[#222]">
 
     <!-- Mobile menu button -->
     <button
-    type="button"
-    data-sidebar-open
-    aria-label="Open sidebar"
-    aria-expanded="false"
-    class="fixed bottom-5 left-3 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-xl text-gray-800 shadow-sm transition-colors hover:bg-gray-100 xl:hidden"
+      type="button"
+      data-sidebar-open
+      aria-label="Open sidebar"
+      aria-expanded="false"
+      class="fixed bottom-5 left-3 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-xl text-gray-800 shadow-sm transition-colors hover:bg-gray-100 xl:hidden"
     >
-    ☰
+      ☰
     </button>
 
     <!-- Mobile sidebar overlay -->
     <div
-    data-sidebar-drawer
-    class="pointer-events-none invisible fixed inset-0 z-50 opacity-0 transition-[opacity,visibility] duration-300 xl:hidden"
+      data-sidebar-drawer
+      class="pointer-events-none invisible fixed inset-0 z-50 opacity-0 transition-[opacity,visibility] duration-300 xl:hidden"
     >
-    <button
+      <button
         type="button"
         data-sidebar-backdrop
         aria-label="Close sidebar"
         class="absolute inset-0 h-full w-full bg-black/50 opacity-0 transition-opacity duration-300"
-    ></button>
+      ></button>
 
-        <aside
+      <aside
         data-sidebar-panel
         class="relative z-10 h-full w-[min(85vw,320px)] -translate-x-full overflow-y-auto bg-white px-5 py-6 shadow-xl transition-transform duration-300 ease-in-out"
-        >
+      >
         <LeftSidebar />
 
         <button
-            type="button"
-            data-sidebar-close
-            aria-label="Close sidebar"
-            class="absolute right-5 top-7 z-20 flex h-8 w-8 items-center justify-center rounded-full text-2xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
+          type="button"
+          data-sidebar-close
+          aria-label="Close sidebar"
+          class="absolute right-5 top-7 z-20 flex h-8 w-8 items-center justify-center rounded-full text-2xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
         >
-            ×
+          ×
         </button>
 
         <div class="mt-8 border-t border-gray-300 pt-6">
-            <RightSidebar />
+          <RightSidebar />
         </div>
-        </aside>
-
+      </aside>
     </div>
 
     <div class="mx-auto grid w-full max-w-[620px] grid-cols-1 gap-6 px-0 py-0 sm:px-4 sm:py-6 xl:max-w-[1140px] xl:grid-cols-[220px_minmax(0,620px)_220px] xl:gap-10">
 
-    <div class="hidden min-w-0 xl:block">
+      <div class="hidden min-w-0 self-start sidebar-scroll xl:sticky xl:top-6 xl:block xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
         <LeftSidebar />
-    </div>
+      </div>
 
-    <main class="mx-auto min-w-0 w-full border-x border-gray-200 bg-white">
+      <main class="mx-auto min-w-0 w-full border-x border-gray-200 bg-white">
         <slot />
-    </main>
+      </main>
 
-    <div class="hidden min-w-0 xl:block">
+      <div class="hidden min-w-0 self-start sidebar-scroll xl:sticky xl:top-6 xl:block xl:max-h-[calc(100vh-3rem)] xl:overflow-y-auto">
         <RightSidebar />
-    </div>
+      </div>
 
     </div>
-
 
     <script>
-    const drawer = document.querySelector<HTMLElement>(
+      const drawer = document.querySelector<HTMLElement>(
         "[data-sidebar-drawer]"
-    );
+      );
 
-    const panel = document.querySelector<HTMLElement>(
+      const panel = document.querySelector<HTMLElement>(
         "[data-sidebar-panel]"
-    );
+      );
 
-    const openButton = document.querySelector<HTMLButtonElement>(
+      const openButton = document.querySelector<HTMLButtonElement>(
         "[data-sidebar-open]"
-    );
+      );
 
-    const closeButton = document.querySelector<HTMLButtonElement>(
+      const closeButton = document.querySelector<HTMLButtonElement>(
         "[data-sidebar-close]"
-    );
+      );
 
-    const backdrop = document.querySelector<HTMLButtonElement>(
+      const backdrop = document.querySelector<HTMLButtonElement>(
         "[data-sidebar-backdrop]"
-    );
+      );
 
-    if (!drawer || !panel || !openButton || !closeButton || !backdrop) {
+      if (!drawer || !panel || !openButton || !closeButton || !backdrop) {
         throw new Error("Sidebar elements not found.");
-    }
+      }
 
-    const drawerElement = drawer;
-    const panelElement = panel;
-    const openButtonElement = openButton;
-    const closeButtonElement = closeButton;
-    const backdropElement = backdrop;
+      const drawerElement = drawer;
+      const panelElement = panel;
+      const openButtonElement = openButton;
+      const closeButtonElement = closeButton;
+      const backdropElement = backdrop;
 
-    function openDrawer() {
+      function openDrawer() {
         drawerElement.classList.remove("invisible", "pointer-events-none");
         openButtonElement.setAttribute("aria-expanded", "true");
         document.body.classList.add("overflow-hidden");
 
         requestAnimationFrame(() => {
-        drawerElement.classList.remove("opacity-0");
-        backdropElement.classList.remove("opacity-0");
-        panelElement.classList.remove("-translate-x-full");
+          drawerElement.classList.remove("opacity-0");
+          backdropElement.classList.remove("opacity-0");
+          panelElement.classList.remove("-translate-x-full");
         });
-    }
+      }
 
-    function closeDrawer() {
+      function closeDrawer() {
         drawerElement.classList.add("opacity-0", "pointer-events-none");
         backdropElement.classList.add("opacity-0");
         panelElement.classList.add("-translate-x-full");
@@ -135,23 +164,23 @@ const { title = "Personal Feed" } = Astro.props;
         document.body.classList.remove("overflow-hidden");
 
         window.setTimeout(() => {
-        drawerElement.classList.add("invisible");
+          drawerElement.classList.add("invisible");
         }, 300);
-    }
+      }
 
-    openButtonElement.addEventListener("click", openDrawer);
-    closeButtonElement.addEventListener("click", closeDrawer);
-    backdropElement.addEventListener("click", closeDrawer);
+      openButtonElement.addEventListener("click", openDrawer);
+      closeButtonElement.addEventListener("click", closeDrawer);
+      backdropElement.addEventListener("click", closeDrawer);
 
-    document.addEventListener("keydown", (event) => {
+      document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
-        closeDrawer();
+          closeDrawer();
         }
-    });
+      });
 
-    drawerElement.querySelectorAll("a").forEach((link) => {
+      drawerElement.querySelectorAll("a").forEach((link) => {
         link.addEventListener("click", closeDrawer);
-    });
+      });
     </script>
 
   </body>

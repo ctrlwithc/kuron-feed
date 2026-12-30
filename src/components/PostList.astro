@@ -1,0 +1,32 @@
+
+---
+import { render } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import PostCard from "./PostCard.astro";
+
+interface Props {
+  posts: CollectionEntry<"posts">[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts.map(async (post) => {
+  const { Content } = await render(post);
+
+  return (
+    <PostCard
+      date={post.data.date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      })}
+      mainTag={post.data.mainTag}
+      tags={post.data.tags}
+      postUrl={`/posts/${post.id}/`}
+      media={post.data.media}
+    >
+      <Content />
+    </PostCard>
+  );
+})}

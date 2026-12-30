@@ -30,35 +30,47 @@ const formattedDate = post.data.date.toLocaleDateString("en-GB", {
 });
 ---
 
-<Layout title={`#${post.data.mainTag} | Personal Feed`}>
+<Layout
+  title={`#${post.data.mainTag} | Personal Feed`}
+  description={post.body?.replace(/[#*_>`~\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 200)}
+  image={post.data.media[0]}
+>
   <article class="border border-gray-300 bg-white px-5 py-6">
 
     <header>
-      <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center justify-between gap-3">
         <a
-          href={`/tags/${post.data.mainTag.toLocaleLowerCase()}`}
-          class="text-xl font-bold hover:underline"
+        href={`/tags/${encodeURIComponent(post.data.mainTag.toLowerCase())}`}
+        class="text-xl font-bold hover:underline"
         >
-          #{post.data.mainTag}
+        #{post.data.mainTag}
         </a>
 
-        <time class="text-sm text-gray-500">
-          {formattedDate}
+        <time class="shrink-0 text-sm text-gray-500">
+        {formattedDate}
         </time>
-      </div>
+    </div>
 
-      {post.data.tags.length > 0 && (
-        <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-          {post.data.tags.map((tag: string) => (
+    <div class="mt-2 flex items-center justify-between gap-3">
+        <div class="flex min-w-0 flex-wrap gap-x-3 gap-y-1 text-sm">
+        {post.data.tags.map((tag: string) => (
             <a
-              href={`/tags/${tag.toLocaleLowerCase()}`}
-              class="text-blue-600 hover:underline"
+            href={`/tags/${encodeURIComponent(tag.toLowerCase())}`}
+            class="text-blue-600 hover:underline"
             >
-              #{tag}
+            #{tag}
             </a>
-          ))}
+        ))}
         </div>
-      )}
+
+        <button
+        type="button"
+        data-share-post
+        class="shrink-0 text-xs text-blue-600 hover:underline"
+        >
+        Share
+        </button>
+    </div>
     </header>
 
     <div class="mt-6 leading-relaxed">
@@ -74,3 +86,30 @@ const formattedDate = post.data.date.toLocaleDateString("en-GB", {
 
   </article>
 </Layout>
+
+<script>
+  document.querySelectorAll("[data-share-post]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const url = window.location.href;
+      const title = document.title;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url });
+        } catch (error) {
+          if (error instanceof Error && error.name !== "AbortError") {
+            console.error(error);
+          }
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(url);
+          button.textContent = "Link copied!";
+        } catch (error) {
+          console.error(error);
+          button.textContent = "Unable to copy link";
+        }
+      }
+    });
+  });
+</script>

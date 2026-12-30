@@ -13,6 +13,9 @@ const allTags = [
   ),
 ].sort();
 
+const visibleTags = allTags.slice(0, 15);
+const remainingTags = allTags.slice(15);
+
 const recommendedSites = [
   { name: "/r Piracy", url: "https://www.reddit.com/r/Piracy/" },
   { name: "Electrical for Guitar Nerd", url: "https://vero-p2p.blogspot.com/" },
@@ -40,19 +43,59 @@ const recommendedSites = [
     </ul>
   </section>
 
-  <section class="border-t border-gray-300 pt-5">
+    <section class="border-t border-gray-300 pt-5">
     <h2 class="mb-3 font-bold">TAGS</h2>
 
     <div class="flex flex-wrap gap-x-3 gap-y-2">
-      {allTags.map((tag) => (
+        {visibleTags.map((tag) => (
         <a
-          href={`/tags/${encodeURIComponent(tag)}`}
-          class="text-blue-600 hover:underline"
+            href={`/tags/${encodeURIComponent(tag)}`}
+            class="text-blue-600 hover:underline"
         >
-          #{tag}
+            #{tag}
         </a>
-      ))}
+        ))}
+
+        {remainingTags.length > 0 && (
+        <>
+            <span data-more-tags class="contents" hidden>
+            {remainingTags.map((tag) => (
+                <a
+                href={`/tags/${encodeURIComponent(tag)}`}
+                class="text-blue-600 hover:underline"
+                >
+                #{tag}
+                </a>
+            ))}
+            </span>
+
+            <button
+            type="button"
+            data-tags-toggle
+            aria-expanded="false"
+            class="text-gray-500 hover:text-blue-600"
+            >
+            Show all
+            </button>
+        </>
+        )}
     </div>
-  </section>
+    </section>
+
+    <script>
+    document.querySelectorAll("[data-tags-toggle]").forEach((button) => {
+        button.addEventListener("click", () => {
+        const container = button.parentElement?.querySelector("[data-more-tags]");
+        if (!container) return;
+
+        const expanded = button.getAttribute("aria-expanded") === "true";
+
+        button.setAttribute("aria-expanded", String(!expanded));
+        container.toggleAttribute("hidden", expanded);
+        button.textContent = expanded ? "Show all" : "Show fewer";
+        });
+    });
+    </script>
+
 
 </aside>

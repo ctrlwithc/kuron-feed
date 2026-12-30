@@ -1,0 +1,142 @@
+
+---
+import { getCollection } from "astro:content";
+
+import Layout from "../../../../layouts/Layout.astro";
+import PostList from "../../../../components/PostList.astro";
+
+export async function getStaticPaths() {
+  const pageSize = 20;
+  const posts = await getCollection("posts");
+
+  const allTags = new Set<string>();
+
+  for (const post of posts) {
+    allTags.add(post.data.mainTag.toLowerCase());
+
+    for (const tag of post.data.tags) {
+      allTags.add(tag.toLowerCase());
+    }
+  }
+
+  const paths = [];
+
+  for (const tag of allTags) {
+    const filteredPosts = posts
+      .filter((post) =>
+        post.data.mainTag.toLowerCase() === tag ||
+        post.data.tags.some((item) => item.toLowerCase() === tag)
+      )
+      .sort((a, b) => {
+        const dateDifference =
+          b.data.date.getTime() - a.data.date.getTime();
+
+        if (dateDifference !== 0) return dateDifference;
+
+        return Number(b.id) - Number(a.id);
+      });
+
+    const totalPages = Math.ceil(filteredPosts.length / pageSize);
+
+    for (let page = 2; page <= totalPages; page++) {
+      paths.push({
+        params: {
+          tag,
+          page: String(page),
+        },
+        props: {
+          posts: filteredPosts.slice(
+            (page - 1) * pageSize,
+            page * pageSize
+          ),
+          totalPosts: filteredPosts.length,
+          currentPage: page,
+          totalPages,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const tag = Astro.params.tag ?? "";
+const { posts, totalPosts, currentPage, totalPages } = Astro.props;
+
+const startPage = Math.max(
+  1,
+  Math.min(currentPage - 2, totalPages - 4)
+);
+
+const visiblePages = Array.from(
+  { length: Math.min(5, totalPages) },
+  (_, index) => startPage + index
+);
+
+const tagUrl = `/tags/${encodeURIComponent(tag)}`;
+---
+
+<Layout title={`#${tag} | Page ${currentPage} | Personal Feed`}>
+  <section class="border border-gray-300 bg-white px-5">
+
+    <header class="border-b border-gray-300 py-5">
+      <h1 class="text-2xl font-bold">
+        #{tag}
+      </h1>
+
+      <p class="mt-1 text-sm text-gray-500">
+        {totalPosts} posts
+      </p>
+    </header>
+
+    <PostList posts={posts} />
+
+    <nav class="flex items-center justify-center gap-3 border-t border-gray-200 py-5">
+
+      <a
+        href={currentPage === 2 ? `${tagUrl}/` : `${tagUrl}/page/${currentPage - 1}/`}
+        aria-label="Previous page"
+        class="flex h-9 w-9 items-center justify-center text-lg text-blue-600 hover:bg-gray-100"
+      >
+        ←
+      </a>
+
+      <div class="flex items-center gap-1">
+        {visiblePages.map((page) => (
+          <a
+            href={page === 1 ? `${tagUrl}/` : `${tagUrl}/page/${page}/`}
+            aria-current={page === currentPage ? "page" : undefined}
+            class:list={[
+              "flex h-9 w-9 items-center justify-center rounded text-sm",
+              page === currentPage
+                ? "bg-gray-800 text-white"
+                : "text-blue-600 hover:bg-gray-100"
+            ]}
+          >
+            {page}
+          </a>
+        ))}
+      </div>
+
+      {currentPage < totalPages ? (
+        <a
+          href={`${tagUrl}/page/${currentPage + 1}/`}
+          aria-label="Next page"
+          class="flex h-9 w-9 items-center justify-center text-lg text-blue-600 hover:bg-gray-100"
+        >
+          →
+        </a>
+      ) : (
+        <span class="h-9 w-9"></span>
+      )}
+
+    </nav>
+
+    <footer class="mt-8 border-t border-gray-200 py-4">
+      <a href="/" class="text-sm text-blue-600 hover:underline">
+        ← Back to updates
+      </a>
+    </footer>
+
+  </section>
+</Layout>
