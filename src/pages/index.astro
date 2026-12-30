@@ -13,7 +13,10 @@ const sortedPosts = posts.sort((a, b) => {
 
   if (dateDifference !== 0) return dateDifference;
 
-  return Number(b.id) - Number(a.id);
+  const idA = Number(a.id.match(/\d+$/)?.[0] ?? 0);
+  const idB = Number(b.id.match(/\d+$/)?.[0] ?? 0);
+
+  return idB - idA;
 });
 
 const pageSize = 20;

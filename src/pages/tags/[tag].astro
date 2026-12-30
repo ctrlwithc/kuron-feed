@@ -32,14 +32,17 @@ const filteredPosts = allPosts
     post.data.mainTag.toLowerCase() === tag ||
     post.data.tags.some((item) => item.toLowerCase() === tag)
   )
-  .sort((a, b) => {
+    .sort((a, b) => {
     const dateDifference =
-      b.data.date.getTime() - a.data.date.getTime();
+        b.data.date.getTime() - a.data.date.getTime();
 
     if (dateDifference !== 0) return dateDifference;
 
-    return Number(b.id) - Number(a.id);
-  });
+    const idA = Number(a.id.match(/\d+$/)?.[0] ?? 0);
+    const idB = Number(b.id.match(/\d+$/)?.[0] ?? 0);
+
+    return idB - idA;
+    });
 
 const pageSize = 20;
 const totalPages = Math.ceil(filteredPosts.length / pageSize);
