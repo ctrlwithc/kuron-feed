@@ -12,6 +12,16 @@ display_url: http://localhost:4321
 media_folder: "public/uploads"
 public_folder: "/uploads"
 
+media_processing:
+  enabled: true
+  format:
+    enabled: true
+    default: webp
+  quality: 82
+  strip_metadata: true
+  width: 1600
+  height: null
+
 collections:
   - name: "posts"
     label: "Posts"
